@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ec" />
+    <title>Side A — Your music, kept close.</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="./" aria-label="Side A home"><span class="brand-disc" aria-hidden="true"></span>side a<span class="brand-period">.</span></a>
+        <p class="sidebar-caption">A LITTLE SPACE FOR YOUR MUSIC</p>
+        <nav aria-label="Your collection" id="shelf-navigation"></nav>
+        <div class="sidebar-bottom"><span class="tiny-record" aria-hidden="true">◉</span><p>Good music stays.<br /><span>Keep a little of the feeling.</span></p></div>
+      </aside>
+
+      <main id="main-content">
+        <header class="topbar"><span>YOUR PERSONAL LISTENING ROOM</span><span class="private-badge"><span aria-hidden="true">●</span> Just for you</span></header>
+        <section class="intro" aria-labelledby="page-title">
+          <div><p class="eyebrow">COLLECT THE MUSIC. KEEP THE FEELING.</p><h1 id="page-title">Your music,<br /><em>kept close.</em></h1><p class="intro-copy">The records you return to. The ones you’re still getting to know.<br class="desktop-break" /> A shelf for every version of you.</p></div>
+          <div class="record-illustration" aria-hidden="true"><div class="record-sleeve"><span>SIDE A / PERSONAL COLLECTION</span><div class="sleeve-arc"></div><b>on<br />repeat.</b><small>33⅓ RPM · STEREO</small></div><div class="vinyl"><div class="vinyl-label">a<span>●</span></div></div><span class="illustration-caption">A LIFE SOUNDTRACK, IN PROGRESS ↗</span></div>
+        </section>
+
+        <section aria-labelledby="collection-heading" class="collection">
+          <div class="collection-heading"><div class="collection-title"><h2 id="collection-heading">All records</h2><span id="record-count" class="count-badge">6</span></div><div class="collection-actions"><p class="collection-hint">A few good places to begin.</p><button id="edit-shelf-button" class="secondary-button" hidden>Shelf options</button><button id="add-album-button" class="primary-button"><span aria-hidden="true">+</span> Add album</button></div></div>
+          <div class="toolbar">
+            <div class="type-filters" role="group" aria-label="Record type"><button class="type-button active" data-type="all" aria-pressed="true">Everything</button><button class="type-button" data-type="album" aria-pressed="false">Albums</button><button class="type-button" data-type="playlist" aria-pressed="false">Playlists</button></div>
+            <div class="collection-tools">
+              <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Find a record or artist…" aria-label="Search records or artists" /></label>
+              <div class="library-controls" role="group" aria-label="Filter and sort records">
+                <details class="filter-dropdown" data-filter="sort"><summary id="library-sort-toggle" aria-controls="library-sort">Sort by<span class="filter-chevron" aria-hidden="true">⌄</span></summary><div id="library-sort" class="filter-menu" role="group" aria-label="Sort by"></div></details>
+                <details class="filter-dropdown" data-filter="rating"><summary id="library-rating-toggle" aria-controls="library-rating">Rating<span class="filter-chevron" aria-hidden="true">⌄</span></summary><div id="library-rating" class="filter-menu" role="group" aria-label="Rating"></div></details>
+                <details class="filter-dropdown" data-filter="tag"><summary id="library-tag-toggle" aria-controls="library-tag">Tag<span class="filter-chevron" aria-hidden="true">⌄</span></summary><div id="library-tag" class="filter-menu" role="group" aria-label="Tag"></div></details>
+              </div>
+            </div>
+          </div>
+          <div class="library-results"><p id="library-result-count" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="clear-library-filters" class="text-button" hidden>Clear filters</button></div>
+          <div id="album-grid" class="album-grid"></div>
+          <div id="empty-state" class="empty-state" hidden><p id="empty-state-message"></p><button type="button" id="empty-state-add" hidden></button></div>
+        </section>
+        <footer class="page-footer"><span>CURATED BY YOU. LISTENED TO WITH LOVE.</span><span>Vol. 001 <span aria-hidden="true">✳</span></span></footer>
+        <p class="sample-note">Six starter albums, plus your own discoveries. Album artwork via <a href="https://coverartarchive.org/" target="_blank" rel="noopener noreferrer">Cover Art Archive</a> / <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a>. Illustrations fill in the gaps.</p>
+      </main>
+    </div>
+    <dialog id="album-dialog" aria-labelledby="detail-title"><div id="album-detail"></div></dialog>
+    <dialog id="add-album-dialog" aria-labelledby="add-album-title" aria-describedby="add-album-description">
+      <button type="button" class="dialog-close" id="close-add-album" aria-label="Close add album form">×</button>
+      <p class="eyebrow">MAKE ROOM FOR A NEW FAVOURITE</p>
+      <h2 id="add-album-title">Add to your shelf.</h2>
+      <p id="add-album-description" class="add-description">Start with a title and an artist. You can rate it and leave a listening note once it’s on your shelf.</p>
+      <div class="add-album-methods" role="group" aria-label="How to add albums">
+        <button type="button" id="find-new-album" class="add-method-button" aria-pressed="false" aria-controls="add-album-form"><span aria-hidden="true">↗</span><strong>Find a new album</strong><small>Search by album or artist, or enter the details.</small></button>
+        <button type="button" id="choose-library-albums" class="add-method-button" aria-pressed="false" aria-controls="library-album-form"><span aria-hidden="true">▦</span><strong>Choose from library</strong><small>Pick albums you’ve already saved.</small></button>
+      </div>
+      <form id="add-album-form" hidden>
+        <label class="form-label" for="new-album-title">Album title <span>(required)</span></label>
+        <div class="autocomplete-field">
+          <input id="new-album-title" name="title" type="text" maxlength="120" required autofocus placeholder="e.g. Kind of Blue" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="album-suggestions" aria-describedby="album-search-hint" autocomplete="off" spellcheck="false" />
+          <div class="suggestion-popup" hidden><p class="suggestion-status" role="status"></p><button type="button" class="suggestion-retry text-button" hidden>Try again</button><div id="album-suggestions" role="listbox" aria-label="Album suggestions"></div></div>
+        </div>
+        <p class="form-hint" id="album-search-hint">Start with an album or artist. Suggestions appear after 2 characters.</p>
+        <label class="form-label" for="new-album-artist">Artist <span>(required)</span></label>
+        <div class="autocomplete-field">
+          <input id="new-album-artist" name="artist" type="text" maxlength="120" required placeholder="e.g. Miles Davis" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="artist-suggestions" autocomplete="off" spellcheck="false" />
+          <div class="suggestion-popup" hidden><p class="suggestion-status" role="status"></p><button type="button" class="suggestion-retry text-button" hidden>Try again</button><div id="artist-suggestions" role="listbox" aria-label="Artist suggestions"></div></div>
+        </div>
+        <div id="new-album-artwork" class="artwork-picker" aria-label="Album artwork lookup"></div>
+        <label class="form-label" for="new-album-tags">Your tags <span>(optional)</span></label>
+        <input id="new-album-tags" name="tags" type="text" maxlength="270" placeholder="e.g. Jazz, Late night, Nostalgic" aria-describedby="new-tags-hint" />
+        <p class="form-hint" id="new-tags-hint">Separate tags with commas. Up to 8 tags, 32 characters each.</p>
+        <label class="form-label" for="new-album-link">Listening link <span>(optional)</span></label>
+        <input id="new-album-link" name="link" type="url" maxlength="2048" placeholder="https://…" aria-describedby="listening-link-hint" />
+        <p class="form-hint" id="listening-link-hint">A link from your music service. Leave it blank to use a Spotify search.</p>
+        <p id="add-album-error" class="form-error" role="alert" hidden></p>
+        <p class="form-hint add-storage-note">Added to All records and Still to explore. Saved in this browser.</p>
+        <div class="form-actions"><button type="button" id="cancel-add-album" class="secondary-button">Cancel</button><button type="submit" class="primary-button">Add album <span aria-hidden="true">↗</span></button></div>
+      </form>
+      <form id="library-album-form" hidden>
+        <label class="form-label" for="library-target-shelf">Add to</label>
+        <select id="library-target-shelf" required></select>
+        <label class="form-label" for="library-album-search">Find in your library</label>
+        <input id="library-album-search" type="search" placeholder="Album, artist, or tag…" autocomplete="off" />
+        <p class="form-hint">Choose several albums at once. Albums already here are marked.</p>
+        <div id="library-album-options" class="library-album-options" role="group" aria-label="Albums in your library"></div>
+        <p id="library-album-empty" class="library-picker-empty" hidden></p>
+        <p id="library-album-error" class="form-error" role="alert" hidden></p>
+        <div class="library-picker-selection"><span id="library-selection-count" role="status">0 selected</span><button type="button" id="clear-library-selection" class="text-button" hidden>Clear selection</button></div>
+        <div class="form-actions"><button type="button" id="cancel-library-albums" class="secondary-button">Cancel</button><button type="submit" id="add-library-albums" class="primary-button" disabled>Add selected albums</button></div>
+      </form>
+    </dialog>
+    <dialog id="shelf-dialog" aria-labelledby="shelf-dialog-title" aria-describedby="shelf-dialog-description">
+      <button type="button" id="close-shelf-dialog" class="dialog-close" aria-label="Close shelf editor">×</button>
+      <p class="eyebrow">A PLACE FOR YOUR NEXT OBSESSION</p>
+      <h2 id="shelf-dialog-title">Create a shelf.</h2>
+      <p id="shelf-dialog-description" class="add-description">Give your collection a name.</p>
+      <form id="shelf-form">
+        <label class="form-label" for="shelf-name">Shelf name</label>
+        <input id="shelf-name" name="name" type="text" maxlength="40" required autofocus placeholder="e.g. Albums to revisit" />
+        <p class="form-hint">Up to 40 characters. Each shelf needs a different name.</p>
+        <p id="shelf-form-error" class="form-error" role="alert" hidden></p>
+        <div class="form-actions"><button type="button" id="cancel-shelf-dialog" class="secondary-button">Cancel</button><button type="submit" id="save-shelf-button" class="primary-button">Create shelf</button></div>
+      </form>
+      <div id="shelf-delete-section" class="delete-album-section" hidden>
+        <button type="button" id="delete-shelf-button" class="delete-button" aria-expanded="false" aria-controls="delete-shelf-confirmation">Delete shelf</button>
+        <div id="delete-shelf-confirmation" hidden><p id="delete-shelf-description"></p><div class="delete-actions"><button type="button" id="keep-shelf-button" class="secondary-button">Keep shelf</button><button type="button" id="confirm-delete-shelf" class="danger-button">Delete shelf only</button></div></div>
+      </div>
+    </dialog>
+    <p id="status" class="status-toast" role="status"></p>
+  </body>
+</html>
