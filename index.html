@@ -25,7 +25,15 @@
         </section>
 
         <section aria-labelledby="collection-heading" class="collection">
-          <div class="collection-heading"><div class="collection-title"><h2 id="collection-heading">All records</h2><span id="record-count" class="count-badge">6</span></div><div class="collection-actions"><p class="collection-hint">A few good places to begin.</p><button id="edit-shelf-button" class="secondary-button" hidden>Shelf options</button><button id="add-album-button" class="primary-button"><span aria-hidden="true">+</span> Add album</button></div></div>
+          <div id="shelf-cover-banner" class="shelf-cover-banner" hidden>
+            <img id="shelf-cover-image" alt="" width="2172" height="724" />
+            <button type="button" id="change-shelf-cover" class="shelf-cover-button">Change cover</button>
+          </div>
+          <div class="collection-heading"><div class="collection-title"><span id="collection-shelf-icon" hidden></span><h2 id="collection-heading">All records</h2><span id="record-count" class="count-badge">6</span></div><div class="collection-actions"><p class="collection-hint">A few good places to begin.</p><button id="edit-shelf-button" class="secondary-button" hidden>Shelf options</button><button id="add-album-button" class="primary-button"><span aria-hidden="true">+</span> Add album</button></div></div>
+          <div id="shelf-introduction" hidden>
+            <p id="shelf-description" class="is-collapsed"></p>
+            <button type="button" id="toggle-shelf-description" class="text-button" aria-expanded="false" aria-controls="shelf-description" hidden>Read more</button>
+          </div>
           <div class="toolbar">
             <div class="type-filters" role="group" aria-label="Record type"><button class="type-button active" data-type="all" aria-pressed="true">Everything</button><button class="type-button" data-type="album" aria-pressed="false">Albums</button><button class="type-button" data-type="playlist" aria-pressed="false">Playlists</button></div>
             <div class="collection-tools">
@@ -98,8 +106,19 @@
       <p id="shelf-dialog-description" class="add-description">Give your collection a name.</p>
       <form id="shelf-form">
         <label class="form-label" for="shelf-name">Shelf name</label>
-        <input id="shelf-name" name="name" type="text" maxlength="40" required autofocus placeholder="e.g. Albums to revisit" />
-        <p class="form-hint">Up to 40 characters. Each shelf needs a different name.</p>
+        <input id="shelf-name" name="name" type="text" maxlength="40" required autofocus aria-describedby="shelf-name-hint" placeholder="e.g. Albums to revisit" />
+        <p id="shelf-name-hint" class="form-hint">Up to 40 characters. Each shelf needs a different name. Emoji welcome.</p>
+        <fieldset class="shelf-cover-fieldset">
+          <legend>Cover artwork</legend>
+          <div id="shelf-cover-picker" class="shelf-cover-picker"></div>
+        </fieldset>
+        <fieldset class="shelf-icon-fieldset">
+          <legend>Shelf icon</legend>
+          <div id="shelf-icon-picker" class="shelf-icon-picker"></div>
+        </fieldset>
+        <label class="form-label" for="shelf-description-input">Description <span>optional</span></label>
+        <textarea id="shelf-description-input" name="description" rows="5" maxlength="10000" aria-describedby="shelf-description-hint" placeholder="A few words, or the whole story behind these records…"></textarea>
+        <p id="shelf-description-hint" class="form-hint">Room for a caption or a longer write-up. Line breaks are kept. Up to 10,000 characters.</p>
         <p id="shelf-form-error" class="form-error" role="alert" hidden></p>
         <div class="form-actions"><button type="button" id="cancel-shelf-dialog" class="secondary-button">Cancel</button><button type="submit" id="save-shelf-button" class="primary-button">Create shelf</button></div>
       </form>

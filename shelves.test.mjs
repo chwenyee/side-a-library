@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shelves, normaliseShelves, validateShelfName, addShelf, renameShelf, removeShelf, setAlbumShelves, shelfIdsForAlbum, addAlbumsToShelf } from './shelves.js';
+import { shelves, normaliseShelves, validateShelfName, addShelf, renameShelf, updateShelf, removeShelf, setAlbumShelves, shelfIdsForAlbum, addAlbumsToShelf, MAX_SHELF_DESCRIPTION } from './shelves.js';
+import { shelfIcons, normaliseShelfIcon, shelfIconMarkup } from './shelf-icons.js';
 import { albums, LIBRARY_STORAGE_KEY, readLibrary, writeLibrary, recordsForShelf, createAlbum, removeAlbum, restoreAlbum } from './model.js';
 
 function storageWith(value) {
@@ -105,7 +106,7 @@ test('malformed saved shelves cannot replace system views or inject icons; unkno
     { id: 'shelf-copy', name: 'GOOD' }, { id: '<script>', name: 'Bad' }, null,
   ]);
   assert.equal(definitions[0].name, 'All records');
-  assert.deepEqual(definitions.at(-1), { id: 'shelf-good', name: 'Good', icon: '▤' });
+  assert.deepEqual(definitions.at(-1), { id: 'shelf-good', name: 'Good', icon: 'shelf', description: '', cover: 'horizon' });
   assert.equal(definitions.length, 3);
   assert.throws(() => setAlbumShelves(initial(), albums[0].id, ['all']), /no longer exists/);
   assert.throws(() => setAlbumShelves(initial(), albums[0].id, ['shelf-unknown']), /no longer exists/);
@@ -185,4 +186,77 @@ test('a failed batch save leaves the stored library unchanged', () => {
   assert.throws(() => writeLibrary({ ...storage, setItem() { throw new Error('Storage full'); } }, next), /Storage full/);
   assert.equal(storage.getItem(LIBRARY_STORAGE_KEY), before);
   assert.equal(recordsForShelf('shelf-study', library.collection, library.albums, library.shelves).length, 0);
+});
+
+test('shelf personality survives saving, renaming, and unrelated album edits', () => {
+  const storage = storageWith();
+  const description = 'Quiet records.\n\nA longer story with <tags> & personal thoughts.\n' + 'More memories. '.repeat(100);
+  const library = addShelf(initial(), '🌙 Night music', 'shelf-night', { icon: 'moon', description });
+  const before = JSON.stringify(library);
+  let next = updateShelf(library, 'shelf-night', { icon: 'rain', description: description + 'One last line.' });
+  next = renameShelf(next, 'shelf-night', 'Rainy nights');
+  next = setAlbumShelves(next, albums[0].id, ['shelf-night', 'on-repeat']);
+  writeLibrary(storage, next);
+  const restored = readLibrary(storage);
+  assert.deepEqual(restored.shelves.at(-1), { id: 'shelf-night', name: 'Rainy nights', icon: 'rain', description: description + 'One last line.', cover: 'night' });
+  assert.deepEqual(shelfIdsForAlbum(restored.collection, restored.albums[0], restored.shelves), ['shelf-night', 'on-repeat']);
+  assert.equal(JSON.stringify(library), before);
+  const cleared = updateShelf(restored, 'shelf-night', { description: '' });
+  assert.equal(cleared.shelves.at(-1).description, '');
+  assert.equal(cleared.shelves.at(-1).icon, 'rain');
+});
+
+test('old shelf symbols migrate and damaged personality fields retain their shelf', () => {
+  const definitions = normaliseShelves([
+    { id: 'late-night', name: 'Night', icon: '☾' },
+    { id: 'to-explore', name: 'Discoveries' },
+    { id: 'shelf-old', name: 'Old', icon: '▤' },
+    { id: 'shelf-reserved', name: 'Reserved symbol', icon: '▦' },
+    { id: 'shelf-bad', name: 'Damaged', icon: '__proto__', description: {} },
+    { id: 'shelf-long', name: 'Long', icon: 'journal', description: 'a'.repeat(MAX_SHELF_DESCRIPTION + 5) },
+  ]);
+  assert.equal(definitions.find(shelf => shelf.id === 'late-night').icon, 'moon');
+  assert.equal(normaliseShelfIcon(definitions.find(shelf => shelf.id === 'to-explore').icon), 'explore');
+  assert.equal(definitions.find(shelf => shelf.id === 'shelf-old').icon, 'shelf');
+  assert.equal(definitions.find(shelf => shelf.id === 'shelf-reserved').icon, 'shelf');
+  assert.deepEqual(definitions.find(shelf => shelf.id === 'shelf-bad'), { id: 'shelf-bad', name: 'Damaged', icon: 'shelf', description: '', cover: 'horizon' });
+  assert.equal(definitions.at(-1).description.length, MAX_SHELF_DESCRIPTION);
+  assert.equal(definitions.find(shelf => shelf.id === 'late-night').description, '');
+});
+
+test('personality validation is atomic and built-in views cannot be edited', () => {
+  const library = addShelf(initial(), 'Study', 'shelf-study');
+  const snapshot = JSON.stringify(library);
+  for (const details of [{ icon: '<img onerror=alert(1)>' }, { icon: 'toString' }, { description: 'x'.repeat(MAX_SHELF_DESCRIPTION + 1) }, { description: null }]) {
+    assert.throws(() => updateShelf(library, 'shelf-study', details));
+    assert.throws(() => addShelf(library, 'Invalid', 'shelf-invalid', details));
+  }
+  for (const id of ['all', 'favourites']) assert.throws(() => updateShelf(library, id, { description: 'No' }), /built-in/);
+  assert.throws(() => updateShelf(library, 'shelf-missing', { icon: 'star' }), /no longer/);
+  assert.equal(JSON.stringify(library), snapshot);
+  assert.equal(updateShelf(library, 'shelf-study', { description: '  One\r\n\r\nTwo  ' }).shelves.at(-1).description, 'One\n\nTwo');
+});
+
+test('all twelve choices persist and icon rendering never includes untrusted markup', () => {
+  assert.equal(shelfIcons.length, 12);
+  for (const icon of shelfIcons) {
+    const library = addShelf(initial(), `My ${icon.label}`, 'shelf-choice', { icon: icon.id });
+    const storage = storageWith();
+    writeLibrary(storage, library);
+    assert.equal(readLibrary(storage).shelves.at(-1).icon, icon.id);
+    assert.match(shelfIconMarkup(icon.id), /^<svg /);
+  }
+  for (const icon of ['<img src=x onerror=alert(1)>', '__proto__', 'constructor']) {
+    assert.equal(shelfIconMarkup(icon), shelfIconMarkup('shelf'));
+  }
+});
+
+test('failed personality save preserves the previous stored description and icon', () => {
+  const storage = storageWith();
+  const library = addShelf(initial(), 'Study', 'shelf-study', { icon: 'coffee', description: 'Original' });
+  writeLibrary(storage, library);
+  const next = updateShelf(library, 'shelf-study', { icon: 'sun', description: 'Changed' });
+  assert.throws(() => writeLibrary({ ...storage, setItem() { throw new Error('Storage full'); } }, next), /Storage full/);
+  assert.equal(readLibrary(storage).shelves.at(-1).description, 'Original');
+  assert.equal(readLibrary(storage).shelves.at(-1).icon, 'coffee');
 });

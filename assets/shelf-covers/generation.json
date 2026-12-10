@@ -1,0 +1,30 @@
+{
+  "tool": "Built-in image_gen",
+  "assets": [
+    {
+      "id": "night",
+      "prompt": "Use case: illustration-story. Asset type: original panoramic cover artwork for a personal music journal website, like a vintage record sleeve. Create one finished flat artwork, no mockup, no borders, no lettering, no logos, no watermark. Style: sophisticated quiet editorial gouache and risograph illustration, soft paper grain, slightly imperfect printed edges, restrained flat shapes and subtle painterly texture. Landscape 3:1 composition. Key subject must remain clearly visible within a shallow center crop and on a mobile center crop; use a simple broad composition with the focus near the center, no tiny detail. The website has warm cream paper, charcoal ink and burnt orange accents. Scene: a quiet apartment window glowing warm amber in a deep ink blue night, seen from a room with a little plant silhouette and a few distant apartment lights. A small ivory crescent moon outside. Palette midnight indigo, dusty blue, muted teal, warm apricot. Atmospheric and intimate, with ample calm sky and strong horizontal window framing. No people.",
+      "generation": "Built-in image_gen tool",
+      "file": "night.jpg"
+    },
+    {
+      "id": "synth",
+      "prompt": "Use case: illustration-story. Asset type: original panoramic cover artwork for a personal music journal website, like a vintage record sleeve. Create one finished flat artwork, no mockup, no borders, no lettering, no logos, no watermark. Style: sophisticated quiet editorial gouache and risograph illustration, soft paper grain, slightly imperfect printed edges, restrained flat shapes and subtle painterly texture. Landscape 3:1 composition. Key subject must remain clearly visible within a shallow center crop and on a mobile center crop; use a simple broad composition with the focus near the center, no tiny detail. The website has warm cream paper, charcoal ink and burnt orange accents. Scene: abstract music sleeve art, rhythmic overlapping ribbons, a large low sun disc and soft geometric waves, with a subtle retro electronic music feeling. Palette faded terracotta and coral, dusty mauve, deep ultramarine, muted apricot. Sophisticated, slightly faded printed ink, no neon glow, no 3D. Shapes flow horizontally.",
+      "generation": "Built-in image_gen tool",
+      "file": "synth.jpg"
+    },
+    {
+      "id": "horizon",
+      "prompt": "Use case: illustration-story. Asset type: original panoramic cover artwork for a personal music journal website, like a vintage record sleeve. Create one finished flat artwork, no mockup, no borders, no lettering, no logos, no watermark. Style: sophisticated quiet editorial gouache and risograph illustration, soft paper grain, slightly imperfect printed edges, restrained flat shapes and subtle painterly texture. Landscape 3:1 composition. Key subject must remain clearly visible within a shallow center crop and on a mobile center crop; use a simple broad composition with the focus near the center, no tiny detail. The website has warm cream paper, charcoal ink and burnt orange accents. Scene: a winding pale path passing through rolling sage hills toward a hazy peach horizon, with a small ochre sun low in a wide cream sky. Evokes discovering new music and a journey ahead. Palette warm cream, sage green, forest green, dusty terracotta and ochre. Quiet and expansive; path centrally visible. No buildings, no people.",
+      "generation": "Built-in image_gen tool",
+      "file": "horizon.jpg"
+    },
+    {
+      "id": "study",
+      "prompt": "Use case: illustration-story. Asset type: original panoramic cover artwork for a personal music journal website, like a vintage record sleeve. Create one finished flat artwork, no mockup, no borders, no lettering, no logos, no watermark. Style: sophisticated quiet editorial gouache and risograph illustration, soft paper grain, slightly imperfect printed edges, restrained flat shapes and subtle painterly texture. Landscape 3:1 composition. Key subject must remain clearly visible within a shallow center crop and on a mobile center crop; use a simple broad composition with the focus near the center, no tiny detail. The website has warm cream paper, charcoal ink and burnt orange accents. Scene: a quiet reading desk in afternoon light, with an open blank book, ceramic coffee cup, and soft window shadows falling across the table. A leafy plant at the edge. Large simplified shapes, broad horizontal composition, objects arranged around the center. Palette warm parchment, honey ochre, soft sage, deep olive, muted terracotta. No writing on the pages, no people.",
+      "generation": "Built-in image_gen tool",
+      "file": "study.jpg"
+    }
+  ]
+}
+

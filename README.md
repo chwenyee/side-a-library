@@ -56,6 +56,14 @@ Filters and sorting stay active when switching shelves during a visit; refreshin
 
 ## Custom shelves
 
+Your shelves open with their own illustrated cover above the shelf name, icon, and description. All records and Favourites keep the original welcome section. Use **Change cover**, **Shelf options**, or **New shelf** to choose **After hours**, **Colour waves**, **Open horizon**, **Quiet afternoon**, or **No cover**. Cover changes save with the rest of the shelf form; cancelling keeps the previous choice. Existing shelves receive an initial cover based on their name or icon, and saved choices stay the same when renamed. Choosing No cover keeps a compact shelf heading and does not restore the welcome section.
+
+The four textured illustrations are bundled locally in `assets/shelf-covers/`, so viewing and changing covers works offline. They were created with the built-in image generation tool; their full prompts are recorded in `assets/shelf-covers/generation.json`. Shelf data stores a gallery ID, without adding image data to browser storage.
+
+Give each editable shelf a line icon and an optional description through **New shelf** or **Shelf options**. Choose from twelve icons: shelf, record, repeat, moon, explore, headphones, heart, star, coffee, sun, rain, and journal. Emoji can also be included in shelf names. The chosen icon appears beside the name in navigation and at the top of that shelf.
+
+Descriptions support up to 10,000 characters of plain text and retain paragraph breaks. They appear below the shelf heading; descriptions longer than four visible lines offer **Read more** and **Read less**. Editing always shows the full text. Clear the field to remove a description. Name, icon, and description save together; cancelling leaves them unchanged, and a failed save keeps your draft available to retry. Existing shelves keep their original icon meaning and start without a description. All records and Favourites remain fixed library views.
+
 Choose **New shelf** in the sidebar (or the scrolling navigation on a phone), enter a unique name of up to 40 characters, and create it. The new shelf opens immediately. Use **Add album → Choose from library** to select several saved albums, or **Find a new album** to search for a new discovery. Both paths add directly to the shelf you opened them from and keep you there after saving. Select any editable shelf and use **Shelf options** to rename it or delete it. The starter shelves can be renamed or deleted too; **All records** and **Favourites** remain built-in library views.
 
 The library picker searches album titles, artists, and personal tags; selections remain checked when a search hides them. Albums already at the destination are checked, disabled, and labelled **Already added**, so they are not counted as new selections. **Clear selection** clears all pending choices. When opened from All records, choose a destination shelf (or Favourites) in the picker first. Cancelling changes nothing; a failed save leaves the selections available for retry. New album entries continue to use the existing artist/album suggestions, cover lookup, and notes flow.
@@ -114,5 +122,5 @@ Try changing one album's genre in `model.js`, then refresh. Before doing it, pre
 ## Check the data logic
 
 ```powershell
-node --test model.test.mjs artwork.test.mjs tracks.test.mjs suggestions.test.mjs shelves.test.mjs
+node --test
 ```

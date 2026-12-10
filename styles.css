@@ -251,6 +251,49 @@ textarea::placeholder { color: var(--muted); }
 .collection-actions>.secondary-button { min-height: 42px; }
 #shelf-dialog { width: min(440px, calc(100% - 30px)); padding: 43px 28px 26px; }
 #shelf-name { display: block; width: 100%; min-height: 46px; background: #fbfaf5; border: 1px solid #cdd1c2; border-radius: 4px; padding: 10px 12px; color: var(--ink); font-size: 16px; }
+.shelf-icon { display: block; width: 20px; height: 20px; flex-shrink: 0; }
+.nav-icon .shelf-icon { width: 100%; height: auto; }
+#collection-shelf-icon { color: var(--accent); flex-shrink: 0; }
+#collection-shelf-icon .shelf-icon { width: 25px; height: 25px; }
+#shelf-introduction { margin-top: 16px; max-width: 70ch; }
+#shelf-description { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.85; }
+#shelf-description.is-collapsed { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+#toggle-shelf-description { min-height: 44px; }
+.shelf-icon-fieldset { min-width: 0; padding: 0; margin: 20px 0 0; border: 0; }
+.shelf-icon-fieldset legend { font-size: 12px; font-weight: 650; padding: 0; margin-bottom: 9px; }
+.shelf-icon-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.shelf-icon-choice { position: relative; min-width: 0; cursor: pointer; }
+.shelf-icon-choice>input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.shelf-icon-choice>span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 8px 3px; border: 1px solid var(--line); border-radius: 5px; background: #fbfaf5; font-size: 10px; }
+.shelf-icon-choice:hover>span { background: #eeeee4; }
+.shelf-icon-choice>input:checked+span { color: var(--accent); background: #e6e8dc; border-color: #9aa68c; }
+.shelf-icon-choice>input:focus-visible+span { outline: 3px solid var(--accent); outline-offset: 2px; }
+#shelf-description-input { display: block; width: 100%; min-height: 130px; padding: 10px 12px; resize: vertical; border: 1px solid #cdd1c2; border-radius: 4px; background: #fbfaf5; color: var(--ink); font-size: 16px; line-height: 1.6; }
+.collection.is-shelf-view { padding-top: 28px; }
+.shelf-cover-banner { position: relative; overflow: hidden; border-radius: 5px; margin-bottom: 26px; background: #dfddcd; }
+.shelf-cover-banner>img { display: block; width: 100%; height: clamp(180px, 21vw, 280px); object-fit: cover; object-position: center; }
+.shelf-cover-button { position: absolute; right: 14px; bottom: 14px; min-height: 40px; padding: 9px 13px; border: 1px solid #d9d7cc; border-radius: 4px; background: #f5f3ec; color: var(--ink); font-size: 11px; box-shadow: 0 2px 8px #252b2520; }
+.shelf-cover-button:hover { background: #e8e9dd; }
+.shelf-cover-fieldset { min-width: 0; padding: 0; margin: 20px 0 0; border: 0; }
+.shelf-cover-fieldset legend { font-size: 12px; font-weight: 650; padding: 0; margin-bottom: 9px; }
+.shelf-cover-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.shelf-cover-choice { position: relative; min-width: 0; cursor: pointer; }
+.shelf-cover-choice>input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.shelf-cover-choice>span { display: block; height: 100%; padding: 3px; border: 1px solid var(--line); border-radius: 5px; background: #fbfaf5; }
+.shelf-cover-choice img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 2px; }
+.shelf-cover-choice>span>span { display: block; font-size: 11px; padding: 6px 4px 4px; }
+.shelf-cover-choice:hover>span { background: #eeeee4; }
+.shelf-cover-choice>input:checked+span { color: var(--accent); background: #e6e8dc; border-color: #9aa68c; box-shadow: inset 0 0 0 1px #9aa68c; }
+.shelf-cover-choice>input:focus-visible+span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.no-cover-choice { grid-column: 1 / -1; }
+.no-cover-choice>span { display: grid; place-items: center; min-height: 44px; font-size: 11px; }
+@media (max-width: 600px) {
+  .collection.is-shelf-view { padding-top: 20px; }
+  .shelf-cover-banner { margin-bottom: 22px; }
+  .shelf-cover-banner>img { height: 170px; }
+  .shelf-cover-button { right: 10px; bottom: 10px; min-height: 44px; }
+}
+@media (max-width: 380px) { .shelf-icon-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .shelves-editor { padding: 14px 0 18px; margin-bottom: 17px; border-bottom: 1px solid var(--line); }
 .shelves-editor fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 .shelves-editor legend { font-size: 12px; font-weight: 650; margin: 0 0 8px; padding: 0; }

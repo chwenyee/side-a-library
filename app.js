@@ -1,5 +1,7 @@
 import { readLibrary, writeLibrary, removeAlbum, restoreAlbum, createAlbum, personalEntry, recordsForShelf, parseTags, tagsForAlbum, artworkForAlbum, releaseGroupForAlbum } from './model.js';
-import { isSystemShelf, shelfIdsForAlbum, addShelf, renameShelf, removeShelf, setAlbumShelves, addAlbumsToShelf } from './shelves.js';
+import { isSystemShelf, shelfIdsForAlbum, addShelf, updateShelf, removeShelf, setAlbumShelves, addAlbumsToShelf } from './shelves.js';
+import { shelfIcons, normaliseShelfIcon, shelfIconMarkup } from './shelf-icons.js';
+import { shelfCovers, normaliseShelfCover, coverForShelf } from './shelf-covers.js';
 import { escapeHTML, starsMarkup, addedDateMarkup } from './view.js';
 import { coverURL } from './artwork.js';
 import { mountArtworkPicker } from './artwork-picker.js';
@@ -23,6 +25,8 @@ const librarySelection = new Set();
 const shelfDialog = $('#shelf-dialog');
 let shelfContext;
 let shelfReturnTarget;
+let descriptionShelfId;
+let descriptionExpanded = false;
 let addedAlbumId = null;
 let toastTimer;
 let returnFocusId;
@@ -109,9 +113,49 @@ function albumCard(album, index) {
 }
 
 function renderNavigation() {
-  const item = shelf => `<button class="nav-item ${state.shelf === shelf.id ? 'selected' : ''}" data-shelf="${shelf.id}" ${state.shelf === shelf.id ? 'aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${shelf.icon}</span><span class="nav-name">${escapeHTML(shelf.name)}</span><span class="nav-count">${recordsForShelf(shelf.id, state.collection, state.albums, state.shelves).length}</span></button>`;
+  const item = shelf => `<button class="nav-item ${state.shelf === shelf.id ? 'selected' : ''}" data-shelf="${shelf.id}" ${state.shelf === shelf.id ? 'aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${shelfIconMarkup(shelf.icon)}</span><span class="nav-name">${escapeHTML(shelf.name)}</span><span class="nav-count">${recordsForShelf(shelf.id, state.collection, state.albums, state.shelves).length}</span></button>`;
   $('#shelf-navigation').innerHTML = `<p class="nav-label">YOUR LIBRARY</p>${state.shelves.filter(shelf => isSystemShelf(shelf.id)).map(item).join('')}<div class="shelves-nav-heading"><p class="nav-label">YOUR SHELVES</p><button type="button" id="new-shelf-button" class="new-shelf-button"><span aria-hidden="true">+</span> New shelf</button></div>${state.shelves.filter(shelf => !isSystemShelf(shelf.id)).map(item).join('')}`;
 }
+
+function updateDescriptionToggle() {
+  const text = $('#shelf-description');
+  const button = $('#toggle-shelf-description');
+  button.hidden = $('#shelf-introduction').hidden || (!descriptionExpanded && text.scrollHeight <= text.clientHeight + 1);
+}
+
+function renderShelfIntroduction() {
+  const shelf = state.shelves.find(shelf => shelf.id === state.shelf);
+  if (descriptionShelfId !== shelf.id) descriptionExpanded = false;
+  descriptionShelfId = shelf.id;
+  const editable = !isSystemShelf(shelf.id);
+  $('.intro').hidden = editable;
+  $('.collection').classList.toggle('is-shelf-view', editable);
+  const cover = editable ? coverForShelf(shelf) : null;
+  $('#shelf-cover-banner').hidden = !cover;
+  if (cover) {
+    const image = $('#shelf-cover-image');
+    if (image.getAttribute('src') !== cover.src) image.src = cover.src;
+    image.alt = cover.alt;
+  } else {
+    $('#shelf-cover-image').removeAttribute('src');
+    $('#shelf-cover-image').alt = '';
+  }
+  $('#collection-shelf-icon').hidden = !editable;
+  $('#collection-shelf-icon').innerHTML = editable ? shelfIconMarkup(shelf.icon) : '';
+  $('#shelf-introduction').hidden = !editable || !shelf.description;
+  $('#shelf-description').textContent = shelf.description || '';
+  $('#shelf-description').classList.toggle('is-collapsed', !descriptionExpanded);
+  $('#toggle-shelf-description').textContent = descriptionExpanded ? 'Read less' : 'Read more';
+  $('#toggle-shelf-description').setAttribute('aria-expanded', String(descriptionExpanded));
+  updateDescriptionToggle();
+}
+
+$('#toggle-shelf-description').addEventListener('click', () => {
+  descriptionExpanded = !descriptionExpanded;
+  renderShelfIntroduction();
+});
+// Recheck wrapping when the page width or downloaded fonts change.
+new ResizeObserver(updateDescriptionToggle).observe($('#shelf-description'));
 
 function renderLibrary() {
   if (!state.shelves.some(shelf => shelf.id === state.shelf)) state.shelf = 'all';
@@ -127,8 +171,10 @@ function renderLibrary() {
   $('#album-grid').innerHTML = matches.map(albumCard).join('');
   $('#record-count').textContent = total;
   $('#collection-heading').textContent = state.shelves.find(shelf => shelf.id === state.shelf).name;
+  renderShelfIntroduction();
   $('#edit-shelf-button').hidden = isSystemShelf(state.shelf);
   $('.collection-hint').textContent = state.shelf === 'all' ? 'A few good places to begin.' : 'A little collection within your collection.';
+  $('.collection-hint').hidden = !isSystemShelf(state.shelf);
   $('#empty-state').hidden = matches.length > 0;
   const canAddFromEmpty = !filtered;
   $('#empty-state-message').hidden = canAddFromEmpty;
@@ -665,12 +711,17 @@ function openShelfEditor(context = {}) {
   $('#shelf-form').reset();
   $('#shelf-name').setCustomValidity('');
   $('#shelf-name').value = existing?.name || '';
+  $('#shelf-description-input').value = existing?.description || '';
+  const selectedCover = normaliseShelfCover(existing?.cover, existing || { name: '', icon: 'shelf' });
+  $('#shelf-cover-picker').innerHTML = shelfCovers.map(cover => `<label class="shelf-cover-choice"><input type="radio" name="cover" value="${cover.id}" ${cover.id === selectedCover ? 'checked' : ''} required /><span><img src="${cover.src}" alt="" width="2172" height="724" /><span>${cover.name}</span></span></label>`).join('') + `<label class="shelf-cover-choice no-cover-choice"><input type="radio" name="cover" value="none" ${selectedCover === null ? 'checked' : ''} required /><span>No cover</span></label>`;
+  const selectedIcon = normaliseShelfIcon(existing?.icon);
+  $('#shelf-icon-picker').innerHTML = shelfIcons.map(icon => `<label class="shelf-icon-choice"><input type="radio" name="icon" value="${icon.id}" ${icon.id === selectedIcon ? 'checked' : ''} required /><span>${shelfIconMarkup(icon.id)}<span>${icon.label}</span></span></label>`).join('');
   $('#shelf-dialog-title').textContent = existing ? 'Edit your shelf.' : 'Create a shelf.';
-  $('#save-shelf-button').textContent = existing ? 'Save name' : 'Create shelf';
+  $('#save-shelf-button').textContent = existing ? 'Save changes' : 'Create shelf';
   $('#shelf-dialog-description').textContent = existing
-    ? 'A new name, the same collection. Your albums stay connected.'
+    ? 'Give this collection a little personality. Your albums stay connected.'
     : context.albumId ? 'Name your new shelf. This album will be added to it along with your current selections.'
-      : 'Make a little collection of your own. Add albums from their detail pages.';
+      : 'Choose an icon and tell the story behind your collection.';
   $('#shelf-delete-section').hidden = !existing;
   $('#delete-shelf-confirmation').hidden = true;
   $('#delete-shelf-button').setAttribute('aria-expanded', 'false');
@@ -678,31 +729,38 @@ function openShelfEditor(context = {}) {
   if (existing) $('#delete-shelf-description').textContent = `Delete “${existing.name}”? Only this shelf is removed. Its albums, ratings, and notes stay in All records.`;
   shelfDialog.showModal();
   if (existing) $('#shelf-name').select();
+  if (context.focusCover) $('#shelf-cover-picker input:checked').focus();
 }
 
 $('#edit-shelf-button').addEventListener('click', () => openShelfEditor({ id: state.shelf }));
+$('#change-shelf-cover').addEventListener('click', () => openShelfEditor({ id: state.shelf, focusCover: true }));
 $('#close-shelf-dialog').addEventListener('click', () => shelfDialog.close());
 $('#cancel-shelf-dialog').addEventListener('click', () => shelfDialog.close());
 shelfDialog.addEventListener('click', event => { if (event.target === shelfDialog) shelfDialog.close(); });
 shelfDialog.addEventListener('close', () => {
-  const target = shelfReturnTarget?.isConnected && !shelfReturnTarget.hidden ? shelfReturnTarget : document.querySelector(`[data-shelf="${state.shelf}"]`);
+  const fallback = $('#edit-shelf-button').hidden ? document.querySelector(`[data-shelf="${state.shelf}"]`) : $('#edit-shelf-button');
+  const target = shelfReturnTarget?.isConnected && shelfReturnTarget.getClientRects().length ? shelfReturnTarget : fallback;
   target?.focus();
 });
 $('#shelf-name').addEventListener('input', () => {
   $('#shelf-name').setCustomValidity('');
   $('#shelf-form-error').hidden = true;
 });
+$('#shelf-form').addEventListener('input', () => { $('#shelf-form-error').hidden = true; });
 $('#shelf-form').addEventListener('submit', event => {
   event.preventDefault();
   const isEdit = Boolean(shelfContext.id);
   const id = shelfContext.id || `shelf-${crypto.randomUUID()}`;
   let next;
   try {
-    next = isEdit ? renameShelf(state, id, $('#shelf-name').value) : addShelf(state, $('#shelf-name').value, id);
+    const form = new FormData($('#shelf-form'));
+    const cover = form.get('cover');
+    const details = { icon: form.get('icon'), description: $('#shelf-description-input').value, cover: cover === 'none' ? null : cover };
+    next = isEdit ? updateShelf(state, id, { name: $('#shelf-name').value, ...details }) : addShelf(state, $('#shelf-name').value, id, details);
     if (!isEdit && shelfContext.albumId) next = setAlbumShelves(next, shelfContext.albumId, [...shelfContext.pendingIds, id]);
   } catch (error) {
-    $('#shelf-name').setCustomValidity(error.message);
-    $('#shelf-name').reportValidity();
+    $('#shelf-form-error').textContent = error.message;
+    $('#shelf-form-error').hidden = false;
     return;
   }
   try { writeLibrary(storage, next); } catch {
@@ -723,7 +781,7 @@ $('#shelf-form').addEventListener('submit', event => {
   }
   const name = state.shelves.find(shelf => shelf.id === id).name;
   shelfDialog.close();
-  announce(isEdit ? `Shelf renamed to ${name}.` : `${name} created.`);
+  announce(isEdit ? `${name} updated.` : `${name} created.`);
 });
 $('#delete-shelf-button').addEventListener('click', () => {
   $('#delete-shelf-confirmation').hidden = false;

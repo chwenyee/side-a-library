@@ -1,9 +1,13 @@
+import { isShelfIcon, normaliseShelfIcon } from './shelf-icons.js';
+import { isShelfCover, normaliseShelfCover } from './shelf-covers.js';
+
+export const MAX_SHELF_DESCRIPTION = 10000;
 export const shelves = [
-  { id: 'all', name: 'All records', icon: '▦' },
-  { id: 'favourites', name: 'Favourites', icon: '♡' },
-  { id: 'on-repeat', name: 'On repeat', icon: '↻' },
-  { id: 'late-night', name: 'Late-night listening', icon: '☾' },
-  { id: 'to-explore', name: 'Still to explore', icon: '↗' },
+  { id: 'all', name: 'All records', icon: 'grid', description: '', cover: null },
+  { id: 'favourites', name: 'Favourites', icon: 'heart', description: '', cover: null },
+  { id: 'on-repeat', name: 'On repeat', icon: 'repeat', description: '', cover: 'synth' },
+  { id: 'late-night', name: 'Late-night listening', icon: 'moon', description: '', cover: 'night' },
+  { id: 'to-explore', name: 'Still to explore', icon: 'explore', description: '', cover: 'horizon' },
 ];
 
 export const isSystemShelf = id => id === 'all' || id === 'favourites';
@@ -11,6 +15,14 @@ const starterIds = new Set(shelves.slice(2).map(shelf => shelf.id));
 export const isShelfId = id => typeof id === 'string' && (starterIds.has(id) || /^shelf-[a-z0-9-]{1,80}$/.test(id));
 const cleanName = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
 const nameKey = value => cleanName(value).normalize('NFKC').toLowerCase();
+const cleanDescription = value => typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : '';
+
+function validateShelfDetails({ icon = 'shelf', description = '', cover } = {}, shelf) {
+  if (!isShelfIcon(icon)) throw new Error('Choose one of the shelf icons.');
+  if (typeof description !== 'string' || description.length > MAX_SHELF_DESCRIPTION) throw new Error('Keep the description within 10,000 characters.');
+  if (cover !== undefined && !isShelfCover(cover)) throw new Error('Choose a cover from the gallery, or No cover.');
+  return { icon, description: cleanDescription(description), cover: normaliseShelfCover(cover, { ...shelf, icon }) };
+}
 
 export function validateShelfName(value, definitions, exceptId = null) {
   const name = cleanName(value);
@@ -29,8 +41,12 @@ export function normaliseShelves(saved) {
     if (!candidate || !isShelfId(candidate.id) || definitions.some(shelf => shelf.id === candidate.id)) continue;
     try {
       const name = validateShelfName(candidate.name, definitions);
-      const icon = shelves.find(shelf => shelf.id === candidate.id)?.icon || '▤';
-      definitions.push({ id: candidate.id, name, icon });
+      const fallback = shelves.find(shelf => shelf.id === candidate.id)?.icon || 'shelf';
+      const migratedIcon = normaliseShelfIcon(candidate.icon, fallback);
+      const icon = isShelfIcon(migratedIcon) ? migratedIcon : fallback;
+      const description = cleanDescription(candidate.description).slice(0, MAX_SHELF_DESCRIPTION);
+      const cover = normaliseShelfCover(candidate.cover, { id: candidate.id, name, icon });
+      definitions.push({ id: candidate.id, name, icon, description, cover });
     } catch { /* Keep valid shelves when one saved definition is damaged. */ }
   }
   return definitions;
@@ -49,19 +65,27 @@ export function pruneMemberships(collection, definitions) {
   ]));
 }
 
-export function addShelf(library, name, id) {
+export function addShelf(library, name, id, details = {}) {
   const definitions = library.shelves ?? shelves;
   if (typeof id !== 'string' || !/^shelf-[a-z0-9-]{1,80}$/.test(id) || definitions.some(shelf => shelf.id === id)) throw new Error('Could not create this shelf. Please try again.');
-  const shelf = { id, name: validateShelfName(name, definitions), icon: '▤' };
+  const validName = validateShelfName(name, definitions);
+  const shelf = { id, name: validName, ...validateShelfDetails(details, { id, name: validName }) };
   return { ...library, shelves: [...definitions, shelf] };
 }
 
 export function renameShelf(library, id, name) {
+  return updateShelf(library, id, { name });
+}
+
+export function updateShelf(library, id, changes) {
   const definitions = library.shelves ?? shelves;
   if (isSystemShelf(id)) throw new Error('This is a built-in library view.');
-  if (!definitions.some(shelf => shelf.id === id)) throw new Error('This shelf no longer exists.');
-  const nextName = validateShelfName(name, definitions, id);
-  return { ...library, shelves: definitions.map(shelf => shelf.id === id ? { ...shelf, name: nextName } : shelf) };
+  const existing = definitions.find(shelf => shelf.id === id);
+  if (!existing) throw new Error('This shelf no longer exists.');
+  const next = { ...existing, ...changes };
+  const name = validateShelfName(next.name, definitions, id);
+  const details = validateShelfDetails({ icon: normaliseShelfIcon(existing.icon), description: existing.description, cover: existing.cover, ...changes }, { ...existing, name });
+  return { ...library, shelves: definitions.map(shelf => shelf.id === id ? { ...shelf, name, ...details } : shelf) };
 }
 
 export function removeShelf(library, id) {
